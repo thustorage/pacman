@@ -15,13 +15,13 @@ class SpinLock {
   bool try_lock() {
     bool expect = false;
     return mutex.compare_exchange_strong(
-        expect, true, std::memory_order_release, std::memory_order_relaxed);
+        expect, true, std::memory_order_acquire, std::memory_order_relaxed);
   }
 
   void lock() {
     uint64_t startOfContention = 0;
     bool expect = false;
-    while (!mutex.compare_exchange_weak(expect, true, std::memory_order_release,
+    while (!mutex.compare_exchange_weak(expect, true, std::memory_order_acquire,
                                         std::memory_order_relaxed)) {
       expect = false;
       debugLongWaitAndDeadlock(&startOfContention);
